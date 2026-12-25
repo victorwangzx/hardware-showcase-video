@@ -1,0 +1,110 @@
+{
+  "name": "iPhone4s",
+  "pad_sec": 0.45,
+  "terms": [
+    {
+      "word": "倒角",
+      "lexical": "dao3 jiao3",
+      "surface": "dao3 jiao3",
+      "reason": "金属中框边缘的斜面切削"
+    }
+  ],
+  "shots": [
+    {
+      "id": 1,
+      "title": "轮廓揭示",
+      "desc": "双面玻璃与不锈钢中框勾勒经典方正轮廓",
+      "display": "iPhone 4s · 9.3 mm 玻璃与不锈钢",
+      "vo": "经典方正轮廓在暗夜中缓缓苏醒。",
+      "pinyin": "jing1 dian3 fang1 zheng4 lun2 kuo4 zai4 an4 ye4 zhong1 huan3 huan3 su1 xing3",
+      "primaryStress": ["方正轮廓"],
+      "secondaryStress": ["经典", "暗夜"],
+      "neutralWords": [],
+      "protectedTerms": ["方正轮廓", "缓缓苏醒"],
+      "coreMessage": "经典方正轮廓在暗夜中缓缓苏醒",
+      "intent": "揭示产品剪影",
+      "tone": "发布会旁白，沉稳起势",
+      "handoff": "下一镜头材质微距"
+    },
+    {
+      "id": 2,
+      "title": "材质微距",
+      "desc": "拉丝不锈钢中框与精密倒角特写",
+      "display": "CNC 拉丝不锈钢中框 · 对称天线断点",
+      "vo": "拉丝不锈钢中框，倒角在指尖泛起细密光纹。",
+      "pinyin": "la1 si1 bu2 xiu4 gang1 zhong1 kuang1 dao3 jiao3 zai4 zhi3 jian1 fan4 qi3 xi4 mi4 guang1 wen2",
+      "primaryStress": ["拉丝不锈钢中框", "细密光纹"],
+      "secondaryStress": ["倒角"],
+      "neutralWords": [],
+      "protectedTerms": ["拉丝不锈钢中框"],
+      "coreMessage": "中框的拉丝与倒角工艺质感",
+      "intent": "证明材质工艺",
+      "tone": "发布会旁白，咬字清晰",
+      "handoff": "下一镜头功能点亮"
+    },
+    {
+      "id": 3,
+      "title": "功能点亮",
+      "desc": "视网膜屏幕点亮经典锁屏界面",
+      "display": "3.5 英寸 Retina 视网膜屏",
+      "vo": "视网膜屏幕骤然亮起，水滴壁纸清透如初。",
+      "pinyin": "shi4 wang3 mo2 ping2 mu4 zhou4 ran2 liang4 qi3 shui3 di1 bi4 zhi3 qing1 tou4 ru2 chu1",
+      "primaryStress": ["骤然亮起", "清透如初"],
+      "secondaryStress": ["视网膜屏幕", "水滴壁纸"],
+      "neutralWords": [],
+      "protectedTerms": ["视网膜屏幕"],
+      "coreMessage": "屏幕点亮的瞬间唤醒整机",
+      "intent": "功能点亮，形成情绪高潮",
+      "tone": "发布会旁白，明亮上扬",
+      "handoff": "下一镜头背面环绕"
+    },
+    {
+      "id": 4,
+      "title": "背面镜头",
+      "desc": "蓝宝石镜头模组与高光玻璃背板",
+      "display": "800 万像素 f/2.4 镜头 · LED 闪光灯",
+      "vo": "背面蓝宝石镜头与闪光灯，安静环绕着八百万像素。",
+      "pinyin": "bei4 mian4 lan2 bao3 shi2 jing4 tou2 yu3 shan3 guang1 deng1 an1 jing4 huan2 rao4 zhe5 ba1 bai3 wan4 xiang4 su4",
+      "primaryStress": ["蓝宝石镜头", "八百万像素"],
+      "secondaryStress": ["背面", "闪光灯"],
+      "neutralWords": ["着"],
+      "protectedTerms": ["蓝宝石镜头", "闪光灯"],
+      "coreMessage": "背面镜头模组的核心地位",
+      "intent": "交代背面设计",
+      "tone": "发布会旁白，平稳收束",
+      "handoff": "下一镜头内部拆解"
+    },
+    {
+      "id": 5,
+      "title": "内部拆解",
+      "desc": "主板芯片与电池的精密内部构造",
+      "display": "Apple A5 双核芯片 · 1432mAh 电池",
+      "vo": "拆开玻璃背板，主板与电池精密相拥。",
+      "pinyin": "chai1 kai1 bo1 li2 bei4 ban3 zhu3 ban3 yu3 dian4 chi2 jing1 mi4 xiang1 yong1",
+      "primaryStress": ["主板", "电池"],
+      "secondaryStress": ["玻璃背板"],
+      "neutralWords": [],
+      "protectedTerms": ["玻璃背板"],
+      "coreMessage": "机身内部的精密构造",
+      "intent": "工程证明，爆炸拆解",
+      "tone": "发布会旁白，略带惊叹但不夸张",
+      "handoff": "下一镜头英雄定格"
+    },
+    {
+      "id": 6,
+      "title": "英雄定格",
+      "desc": "双面玻璃三明治的经典工业美学",
+      "display": "iPhone 4s · 再一次，改变一切",
+      "vo": "双面玻璃之间，藏着一代经典的全部模样。",
+      "pinyin": "shuang1 mian4 bo1 li2 zhi1 jian1 cang2 zhe5 yi2 dai4 jing1 dian3 de5 quan2 bu4 mo2 yang4",
+      "primaryStress": ["一代经典"],
+      "secondaryStress": ["双面玻璃"],
+      "neutralWords": ["着", "的"],
+      "protectedTerms": ["双面玻璃"],
+      "coreMessage": "双面玻璃结构承载一代经典",
+      "intent": "收尾定格，强化记忆",
+      "tone": "发布会旁白，庄重收束",
+      "handoff": "全片收尾"
+    }
+  ]
+}
