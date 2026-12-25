@@ -33,7 +33,7 @@ python3 scripts/render_showcase.py \
   --aspects 4x3,3x4
 ```
 
-See [`SKILL.md`](SKILL.md) for the full stage routing table and [`templates/shots.example.json`](templates/shots.example.json) for a complete 6-shot P0 example.
+See [`SKILL.md`](SKILL.md) for the full stage routing table, [`templates/shots.example.json`](templates/shots.example.json) for a 6-shot P0 template, and [`examples/boldd-showcase/`](examples/boldd-showcase/README.md) for a complete end-to-end reference case (existing `.glb` direct Three.js `GLTFLoader` reuse, 7-shot PAS+FAB+5-beat script, and dual 4:3 + 3:4 synced MP4 deliverables).
 
 ## License
 

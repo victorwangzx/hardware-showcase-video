@@ -1,0 +1,169 @@
+{
+  "name": "BoldD",
+  "framework": "5拍骨架 + PAS + FAB（任务型维修机器人，7镜：探测头独立成镜）",
+  "pad_sec": 0.45,
+  "terms": [
+    {
+      "word": "探测头",
+      "lexical": "tan4 ce4 tou2",
+      "surface": "tan4 ce4 tou2",
+      "reason": "头部双天线探测器，探读 tan4"
+    },
+    {
+      "word": "薄片",
+      "lexical": "bo2 pian4",
+      "surface": "bo2 pian4",
+      "reason": "扁薄的释放薄片读 bo2"
+    },
+    {
+      "word": "弹簧",
+      "lexical": "tan2 huang2",
+      "surface": "tan2 huang2",
+      "reason": "机械弹性部件读 tan2"
+    },
+    {
+      "word": "顺着",
+      "lexical": "shun4 zhe5",
+      "surface": "shun4 zhe5",
+      "reason": "介词搭配轻声读 zhe5"
+    },
+    {
+      "word": "转",
+      "lexical": "zhuan3",
+      "surface": "zhuan3",
+      "reason": "转动转向读 zhuan3"
+    },
+    {
+      "word": "切",
+      "lexical": "qie1",
+      "surface": "qie1",
+      "reason": "切换模式读 qie1"
+    },
+    {
+      "word": "调整",
+      "lexical": "tiao2 zheng3",
+      "surface": "tiao2 zheng3",
+      "reason": "调整方向读 tiao2"
+    },
+    {
+      "word": "够不着",
+      "lexical": "gou4 bu4 zhao2",
+      "surface": "gou4 bu4 zhao2",
+      "reason": "接触不到读 zhao2"
+    }
+  ],
+  "shots": [
+    {
+      "id": 1,
+      "title": "险情维修机甲",
+      "desc": "175 cm 维修机甲亮相，常态收颈，险境全景登场",
+      "display": "BoldD · 175 cm 危险境地维修机器人",
+      "vo": "险情现场人进不去，交给一米七五的维修机甲。",
+      "pinyin": "xian3 qing2 xian4 chang3 ren2 jin4 bu4 qu4 jiao1 gei3 yi1 mi3 qi1 wu3 de5 wei2 xiu1 ji1 jia3",
+      "primaryStress": ["维修机甲"],
+      "secondaryStress": ["险情现场", "一米七五"],
+      "neutralWords": ["的"],
+      "protectedTerms": ["维修机甲"],
+      "coreMessage": "一米七五的维修机甲专赴人进不去的险情现场",
+      "intent": "5拍第1拍定身份（PAS开场）：全景亮相+险情红光氛围，常态收颈",
+      "tone": "发布会旁白，沉稳起势",
+      "handoff": "下一镜头双探测头扫描"
+    },
+    {
+      "id": 2,
+      "title": "双探测头 · 转动扫描",
+      "desc": "头顶双探测头同步转动，扫描光束扫过并锁定险情位置",
+      "display": "双探测头转动扫描 · 险情位置锁定",
+      "vo": "头顶双探测头一起转动，先把险情位置扫清楚。",
+      "pinyin": "tou2 ding3 shuang1 tan4 ce4 tou2 yi1 qi3 zhuan3 dong4 xian1 ba3 xian3 qing2 wei4 zhi5 sao3 qing1 chu3",
+      "primaryStress": ["双探测头"],
+      "secondaryStress": ["转动", "险情位置"],
+      "neutralWords": [],
+      "protectedTerms": ["双探测头"],
+      "coreMessage": "头顶双探测头同步转动，扫描后锁定险情位置",
+      "intent": "卖点特写（FAB）：头部近景，双探测头同步左右转动扫描，镜头环亮起，扫描光束扫过地面险情点并锁定转绿",
+      "tone": "发布会旁白，咬字清晰带探查感",
+      "handoff": "下一镜头弹簧颈探看"
+    },
+    {
+      "id": 3,
+      "title": "薄片释放 · 弹簧颈探看",
+      "desc": "常态收颈，薄片旋转释放弹簧脖子顺视线伸出弯曲",
+      "display": "灰色旋转释放薄片 · 连续弹簧伸缩颈",
+      "vo": "遇到死角，脖根薄片一转，弹簧脖子顺着视线伸出去探看。",
+      "pinyin": "yu4 dao4 si3 jiao3 bo2 gen1 bo2 pian4 yi1 zhuan3 tan2 huang2 bo2 zi5 shun4 zhe5 shi4 xian4 shen1 chu1 qu4 tan4 kan4",
+      "primaryStress": ["弹簧脖子"],
+      "secondaryStress": ["死角", "薄片"],
+      "neutralWords": ["子", "着"],
+      "protectedTerms": ["薄片", "弹簧脖子"],
+      "coreMessage": "灰色薄片旋转释放，弹簧脖子顺视线伸长弯曲探查死角",
+      "intent": "卖点（FAB）：常态收颈→薄片旋转→弹簧颈明显伸长并弯曲低头探看→收回",
+      "tone": "发布会旁白，咬字清晰带机械演示感",
+      "handoff": "下一镜头圆手开门吸尘与透明胸窗"
+    },
+    {
+      "id": 4,
+      "title": "圆手吸尘 · 透明胸窗",
+      "desc": "圆形手像门一样打开吸尘，胸灯变透明视窗看清纸屑入仓",
+      "display": "圆形开门吸尘手 · 洗衣机式透明集尘窗",
+      "vo": "圆手像门一样打开吸尘，胸灯切透明窗，纸屑入仓一眼看清。",
+      "pinyin": "yuan2 shou3 xiang4 men2 yi1 yang4 da3 kai1 xi1 chen2 xiong1 deng1 qie1 tou4 ming2 chuang1 zhi3 xie4 ru4 cang1 yi1 yan3 kan4 qing1",
+      "primaryStress": ["打开吸尘", "透明窗"],
+      "secondaryStress": ["圆手", "纸屑"],
+      "neutralWords": [],
+      "protectedTerms": ["圆手", "透明窗"],
+      "coreMessage": "圆形手像圆门打开成吸口，胸灯切洗衣机透明窗看见纸屑灰尘入仓",
+      "intent": "卖点（PAS+FAB）：圆手开门吸碎屑+胸前圆灯切换透明玻璃舱见纸屑灰尘旋转",
+      "tone": "发布会旁白，明亮上扬",
+      "handoff": "下一镜头旋转轮滑脚进窄道"
+    },
+    {
+      "id": 5,
+      "title": "轮滑转向 · 穿行窄道",
+      "desc": "脚底三轮滑脚旋转调整方向，轻松滑进狭窄通道",
+      "display": "可旋转三轮滑脚 · 窄道侧切通行",
+      "vo": "通道太窄转不开身？脚底轮滑一转调整方向，轻松滑进窄道。",
+      "pinyin": "tong1 dao4 tai4 zhai3 zhuan3 bu4 kai1 shen1 jiao3 di3 lun2 hua2 yi1 zhuan3 tiao2 zheng3 fang1 xiang4 qing1 song1 hua2 jin4 zhai3 dao4",
+      "primaryStress": ["轮滑一转", "滑进窄道"],
+      "secondaryStress": ["通道太窄", "调整方向"],
+      "neutralWords": [],
+      "protectedTerms": ["轮滑", "窄道"],
+      "coreMessage": "三轮滑脚可旋转转向，窄道转不开身也能轻松滑入通行",
+      "intent": "卖点（PAS+FAB）：场景摆窄道护栏，底部三轮脚旋转转向后机身顺滑切入穿过窄道",
+      "tone": "发布会旁白，利落轻快",
+      "handoff": "下一镜头弹簧腿跃上高台"
+    },
+    {
+      "id": 6,
+      "title": "弹簧蓄力 · 跃上高台",
+      "desc": "双腿连续弹簧压缩蓄力，一蹬直接跃上高处故障平台",
+      "display": "连续螺旋弹簧腿 · 蓄力登高作业",
+      "vo": "故障点在高处够不着？弹簧腿压缩蓄力，一蹬直接跃上高台。",
+      "pinyin": "gu4 zhang4 dian3 zai4 gao1 chu4 gou4 bu4 zhao2 tan2 huang2 tui3 ya1 suo1 xu4 li4 yi1 deng1 zhi2 jie1 yue4 shang4 gao1 tai2",
+      "primaryStress": ["弹簧腿", "跃上高台"],
+      "secondaryStress": ["高处", "压缩蓄力"],
+      "neutralWords": [],
+      "protectedTerms": ["弹簧腿", "高台"],
+      "coreMessage": "故障点在高处时，连续弹簧腿压缩蓄力一蹬跃上高台",
+      "intent": "卖点（PAS+FAB）：高台参照物+顶部故障灯，弹簧腿明显压缩蓄力后高跃稳落高台",
+      "tone": "发布会旁白，蓄力到爆发有冲劲",
+      "handoff": "下一镜头高台英雄定格"
+    },
+    {
+      "id": 7,
+      "title": "BoldD · 险境开路",
+      "desc": "危险境地维修，稳立高台四臂就位",
+      "display": "BoldD · 危险境地维修机器人",
+      "vo": "越险越窄的维修现场，它都能自己开路搞定。",
+      "pinyin": "yue4 xian3 yue4 zhai3 de5 wei2 xiu1 xian4 chang3 ta1 dou1 neng2 zi4 ji3 kai1 lu4 gao3 ding4",
+      "primaryStress": ["开路搞定"],
+      "secondaryStress": ["越险越窄", "维修现场"],
+      "neutralWords": ["的"],
+      "protectedTerms": ["维修现场"],
+      "coreMessage": "越险越窄的维修现场都能自主开路搞定",
+      "intent": "5拍第5拍高光收口：BoldD稳立高台定格英雄镜，常态收颈，四臂就位",
+      "tone": "发布会旁白，笃定收束",
+      "handoff": "全片收尾"
+    }
+  ]
+}

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoldD · 3D 硬件新品展示短片</title>
+  <style>
+    :root {
+      --silver: #e5ebf3;
+      --accent: #7ee868;
+      --orange: #e86b35;
+      --panel: rgba(12, 16, 24, 0.74);
+      --muted: #9aa7b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1d2534 0%, #0b0f17 58%, #04060a 100%);
+      color: var(--silver);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      user-select: none;
+    }
+    #canvas-wrap { position: fixed; inset: 0; cursor: grab; }
+    #canvas-wrap:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed; top: 18px; left: 20px; right: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      pointer-events: none; z-index: 10;
+    }
+    .brand, .color-bar {
+      pointer-events: auto; display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-radius: 14px;
+      background: var(--panel); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .brand h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.4px; }
+    .brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .swatch {
+      padding: 6px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color: var(--silver); font-size: 12px;
+      cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 6px;
+    }
+    .swatch:hover { background: rgba(255,255,255,0.14); }
+    .swatch.active { border-color: var(--accent); color: var(--accent); background: rgba(126,232,104,0.14); }
+    .dot-o, .dot-s { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot-o { background: #e86b35; border: 1px solid #86e058; }
+    .dot-s { background: #2a313c; border: 1px solid #5bc8ff; }
+
+    .subtitle-box {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      max-width: min(680px, calc(100vw - 32px));
+      padding: 10px 22px; border-radius: 14px;
+      background: rgba(8, 12, 18, 0.78); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: center; z-index: 11; pointer-events: none;
+    }
+    .sub-title { font-size: 15px; font-weight: 600; color: #ffffff; letter-spacing: 0.5px; }
+    .sub-desc { font-size: 12.5px; color: #b8c6d8; margin-top: 3px; }
+
+    .dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px;
+      padding: 8px 11px; border-radius: 14px;
+      background: var(--panel); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1); z-index: 10;
+    }
+    .shot-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid transparent;
+      background: rgba(255,255,255,0.05); color: var(--silver); font-size: 11.5px;
+      white-space: nowrap; cursor: pointer; transition: all 0.18s ease;
+    }
+    .shot-btn:hover { background: rgba(255,255,255,0.12); }
+    .shot-btn.active { background: rgba(126,232,104,0.16); border-color: var(--accent); color: var(--accent); }
+
+    #loader {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; background: #05070b; z-index: 30; transition: opacity 0.4s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3px solid rgba(126,232,104,0.2); border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div style="font-size:13px; color:#9aa7b8;">正在加载 BoldD v1.2.0 权威 3D 模型…</div>
+  </div>
+  <div id="canvas-wrap"></div>
+
+  <div class="topbar">
+    <div class="brand">
+      <div>
+        <h1>BoldD · 危险境地维修机器人</h1>
+        <p>直接加载 BoldD_v1.2.0.glb 原模型 · 7 镜头功能分镜演示</p>
+      </div>
+    </div>
+    <div class="color-bar">
+      <button class="swatch active" data-finish="classic"><span class="dot-o"></span>工程橙绿</button>
+      <button class="swatch" data-finish="stealth"><span class="dot-s"></span>暗夜特勤</button>
+      <button class="swatch" id="btn-core">💡 透明胸窗</button>
+    </div>
+  </div>
+
+  <div class="subtitle-box">
+    <div class="sub-title" id="sub-title">险情维修机甲</div>
+    <div class="sub-desc" id="sub-desc">175 cm 维修机甲亮相，常态收颈，险境全景登场</div>
+  </div>
+
+  <div class="dock">
+    <button class="shot-btn active" id="btn-auto">▶ 自动连播</button>
+    <button class="shot-btn active" data-shot="0">1 险情亮相</button>
+    <button class="shot-btn" data-shot="1">2 探测头扫描</button>
+    <button class="shot-btn" data-shot="2">3 弹簧颈探看</button>
+    <button class="shot-btn" data-shot="3">4 圆手吸尘</button>
+    <button class="shot-btn" data-shot="4">5 轮滑进窄道</button>
+    <button class="shot-btn" data-shot="5">6 弹簧跃高台</button>
+    <button class="shot-btn" data-shot="6">7 高台定格</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // --- 渲染器与摄影棚环境反射 ---
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 8.0;
+
+    // 摄影棚三点布光 + 流动扫光 + 补光
+    const keyLight = new THREE.DirectionalLight(0xfff8f0, 2.5);
+    keyLight.position.set(2.8, 3.8, 3.2);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x88c8ff, 2.6);
+    rimLight.position.set(-2.8, 2.2, -2.6);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xdce8f8, 1.1);
+    fillLight.position.set(-2.2, 1.2, 2.6);
+    scene.add(fillLight);
+
+    const sweepLight = new THREE.PointLight(0xd8eeff, 3.0, 7.5);
+    sweepLight.position.set(0, 0.9, 1.5);
+    scene.add(sweepLight);
+
+    // 暗色高反光展台圆盘（顶面 y = -0.875）
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.55, 1.65, 0.04, 72),
+      new THREE.MeshStandardMaterial({ color: 0x0a0e16, roughness: 0.22, metalness: 0.65 })
+    );
+    plinth.position.y = -0.895;
+    scene.add(plinth);
+
+    const plinthRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.34, 1.365, 96),
+      new THREE.MeshBasicMaterial({ color: 0x7ee868, side: THREE.DoubleSide, transparent: true, opacity: 0.34 })
+    );
+    plinthRing.rotation.x = -Math.PI / 2;
+    plinthRing.position.y = -0.873;
+    scene.add(plinthRing);
+
+    // 地面险情点（第1-3镜）
+    const hazardMat = new THREE.MeshStandardMaterial({ color: 0x2a0d07, emissive: 0xff3b1f, emissiveIntensity: 0.8, roughness: 0.5, metalness: 0.2 });
+    const hazardGroup = new THREE.Group();
+    hazardGroup.position.set(0.42, -0.872, 0.52);
+    const hazardDisc = new THREE.Mesh(new THREE.CircleGeometry(0.15, 36), new THREE.MeshStandardMaterial({ color: 0x1c0906, roughness: 0.6, metalness: 0.3 }));
+    hazardDisc.rotation.x = -Math.PI / 2;
+    hazardGroup.add(hazardDisc);
+    const hazardRing = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.013, 12, 40), hazardMat);
+    hazardRing.rotation.x = Math.PI / 2;
+    hazardGroup.add(hazardRing);
+    const hazardCore = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.014, 20), hazardMat);
+    hazardGroup.add(hazardCore);
+    scene.add(hazardGroup);
+
+    // 工业警示斜纹贴图（第5镜窄道护墙、第6-7镜高台边缘）
+    function createHazardStripeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#e5a51c';
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#181c22';
+      for (let x = -64; x < 320; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0); ctx.lineTo(x + 24, 0);
+        ctx.lineTo(x - 16, 64); ctx.lineTo(x - 40, 64);
+        ctx.closePath(); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const hazardStripeMat = new THREE.MeshStandardMaterial({ map: createHazardStripeTexture(), roughness: 0.45, metalness: 0.25 });
+    const propSteelMat = new THREE.MeshStandardMaterial({ color: 0x222832, roughness: 0.42, metalness: 0.72 });
+    const propGuideMat = new THREE.MeshStandardMaterial({ color: 0xffaa22, emissive: 0xff8800, emissiveIntensity: 0.65, roughness: 0.3 });
+
+    // 第5镜道具：狭窄通道双侧工业护墙
+    const narrowPassageGroup = new THREE.Group();
+    narrowPassageGroup.visible = false;
+    [-1, 1].forEach((side) => {
+      const wallX = side * 0.58;
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.38, 1.50), propSteelMat);
+      wall.position.set(wallX, -0.875 + 0.69, -0.35);
+      narrowPassageGroup.add(wall);
+      const stripeFront = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.03), hazardStripeMat);
+      stripeFront.position.set(wallX, -0.875 + 0.18, 0.40);
+      narrowPassageGroup.add(stripeFront);
+      const stripeTop = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, 1.51), hazardStripeMat);
+      stripeTop.position.set(wallX, -0.875 + 1.32, -0.35);
+      narrowPassageGroup.add(stripeTop);
+      const floorRail = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 1.60), propGuideMat);
+      floorRail.position.set(side * 0.49, -0.865, -0.30);
+      narrowPassageGroup.add(floorRail);
+    });
+    scene.add(narrowPassageGroup);
+
+    // 第6-7镜道具：高处检修平台（高 0.58，带顶部故障警示灯）
+    const highPlatformGroup = new THREE.Group();
+    highPlatformGroup.visible = false;
+    const platHeight = 0.58;
+    const platCenter = new THREE.Vector3(0.68, -0.875, -0.08);
+    const platBody = new THREE.Mesh(new THREE.BoxGeometry(0.96, platHeight, 0.96), propSteelMat);
+    platBody.position.set(platCenter.x, platCenter.y + platHeight / 2, platCenter.z);
+    highPlatformGroup.add(platBody);
+    const platTrim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.08, 0.98), hazardStripeMat);
+    platTrim.position.set(platCenter.x, platCenter.y + platHeight - 0.04, platCenter.z);
+    highPlatformGroup.add(platTrim);
+    const platTopDeck = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.02, 0.90), new THREE.MeshStandardMaterial({ color: 0x303846, roughness: 0.38, metalness: 0.65 }));
+    platTopDeck.position.set(platCenter.x, platCenter.y + platHeight + 0.005, platCenter.z);
+    highPlatformGroup.add(platTopDeck);
+    const faultBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.16), propSteelMat);
+    faultBox.position.set(platCenter.x + 0.35, platCenter.y + platHeight + 0.12, platCenter.z - 0.30);
+    highPlatformGroup.add(faultBox);
+    const faultBeaconMat = new THREE.MeshStandardMaterial({ color: 0xff3322, emissive: 0xff2211, emissiveIntensity: 1.4, roughness: 0.2 });
+    const faultBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.055, 24, 18), faultBeaconMat);
+    faultBeacon.position.set(platCenter.x + 0.35, platCenter.y + platHeight + 0.27, platCenter.z - 0.30);
+    highPlatformGroup.add(faultBeacon);
+    scene.add(highPlatformGroup);
+
+    // --- 洗衣机式透明集尘视窗动态 CanvasTexture（第4镜覆盖胸前核心圆窗） ---
+    const chestCanvas = document.createElement('canvas');
+    chestCanvas.width = 512;
+    chestCanvas.height = 512;
+    const cctx = chestCanvas.getContext('2d');
+    const chestTex = new THREE.CanvasTexture(chestCanvas);
+    chestTex.colorSpace = THREE.SRGBColorSpace;
+    const debrisParticles = Array.from({ length: 30 }, (_, i) => ({
+      r: 30 + (i % 6) * 28,
+      a: (i / 30) * Math.PI * 2,
+      speed: 2.2 + (i % 5) * 0.55,
+      size: i % 3 === 0 ? (16 + (i % 3) * 6) : (8 + (i % 4) * 3),
+      isDust: i % 3 === 2,
+      color: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#f2e6c8' : 'rgba(185, 196, 210, 0.80)'),
+    }));
+
+    function drawChestWindow(elapsed, active) {
+      const w = 512, h = 512, cx = 256, cy = 256;
+      cctx.clearRect(0, 0, w, h);
+      if (active <= 0.02) return;
+      const baseGrad = cctx.createRadialGradient(cx, cy, 24, cx, cy, 248);
+      baseGrad.addColorStop(0, '#2a333f');
+      baseGrad.addColorStop(0.60, '#191f28');
+      baseGrad.addColorStop(0.90, '#0f141b');
+      baseGrad.addColorStop(1, '#080b0f');
+      cctx.fillStyle = baseGrad;
+      cctx.beginPath(); cctx.arc(cx, cy, 248, 0, Math.PI * 2); cctx.fill();
+
+      cctx.strokeStyle = 'rgba(195, 214, 232, 0.30)';
+      cctx.lineWidth = 10;
+      cctx.beginPath(); cctx.arc(cx, cy, 200, 0, Math.PI * 2); cctx.stroke();
+      cctx.strokeStyle = 'rgba(165, 185, 205, 0.24)';
+      cctx.lineWidth = 14;
+      for (let k = 0; k < 3; k++) {
+        const ang = elapsed * 2.2 + k * (Math.PI * 2 / 3);
+        cctx.beginPath();
+        cctx.moveTo(cx + Math.cos(ang) * 70, cy + Math.sin(ang) * 70);
+        cctx.lineTo(cx + Math.cos(ang) * 198, cy + Math.sin(ang) * 198);
+        cctx.stroke();
+      }
+      cctx.strokeStyle = 'rgba(225, 238, 250, 0.24)';
+      cctx.lineWidth = 5;
+      for (let k = 0; k < 3; k++) {
+        const start = elapsed * 3.1 + k * (Math.PI * 2 / 3);
+        cctx.beginPath();
+        cctx.arc(cx, cy, 152 - k * 34, start, start + 1.5);
+        cctx.stroke();
+      }
+      debrisParticles.forEach((p, idx) => {
+        const ang = p.a + elapsed * p.speed;
+        const rad = p.r + Math.sin(elapsed * 2.8 + idx) * 14;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        cctx.save();
+        cctx.translate(px, py);
+        cctx.rotate(ang * 1.9 + idx);
+        cctx.fillStyle = p.color;
+        if (p.isDust) {
+          cctx.beginPath();
+          cctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+          cctx.fill();
+        } else {
+          const s = p.size;
+          cctx.beginPath();
+          cctx.moveTo(-s * 0.6, -s * 0.4);
+          cctx.lineTo(s * 0.55, -s * 0.3);
+          cctx.lineTo(s * 0.4, s * 0.45);
+          cctx.lineTo(-s * 0.45, s * 0.35);
+          cctx.closePath();
+          cctx.fill();
+        }
+        cctx.restore();
+      });
+      cctx.strokeStyle = 'rgba(255,255,255,0.52)';
+      cctx.lineWidth = 14;
+      cctx.lineCap = 'round';
+      cctx.beginPath();
+      cctx.arc(cx, cy, 210, -2.45, -1.30);
+      cctx.stroke();
+      cctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      cctx.lineWidth = 8;
+      cctx.beginPath();
+      cctx.arc(cx, cy, 194, 0.45, 1.05);
+      cctx.stroke();
+      chestTex.needsUpdate = true;
+    }
+
+    // --- 机器人容器与 GLB 骨骼/部件引用 ---
+    const robotGroup = new THREE.Group();
+    scene.add(robotGroup);
+
+    const GLB_SCALE = 1.75 / 8.235;
+    const modelWrap = new THREE.Group();
+    modelWrap.scale.setScalar(GLB_SCALE);
+    modelWrap.position.y = -0.875;
+    robotGroup.add(modelWrap);
+
+    const bones = {};
+    const meshesByName = {};
+    const glbMats = {};
+    const scanMat = new THREE.MeshBasicMaterial({
+      color: 0x86ff70, transparent: true, opacity: 0.0,
+      side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const scanCones = [];
+    let chestOverlayMesh = null;
+    let chestOverlayMat = null;
+    let vacInletGroup = null;
+    let vacHatchPivot = null;
+    const vacParticleMeshes = [];
+    let dynamicNeckSpring = null;
+    let lastNeckExt = -1;
+    let neckSpringMat = new THREE.MeshStandardMaterial({ color: 0xe25624, roughness: 0.34, metalness: 0.25 });
+    let detectorLensMat = null;
+    let glbLoaded = false;
+
+    function updateCurvedNeckSpring(ext) {
+      if (!dynamicNeckSpring) return;
+      const staticSpring = meshesByName['HEAD_neck_spring'];
+      if (ext <= 0.01) {
+        dynamicNeckSpring.visible = false;
+        if (staticSpring) staticSpring.visible = true;
+        return;
+      }
+      if (staticSpring) staticSpring.visible = false;
+      dynamicNeckSpring.visible = true;
+      if (Math.abs(ext - lastNeckExt) < 0.01) return;
+      lastNeckExt = ext;
+      const p0 = new THREE.Vector3(0, 6.48, 0);
+      const p1 = new THREE.Vector3(0.06 * ext, 6.48 + 1.35 * ext, 0.12 * ext);
+      const p2 = new THREE.Vector3(0.32 * ext, 6.48 + 1.48 * ext, 1.08 * ext);
+      const spine = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+      const segs = 110;
+      const turns = 4.0 + ext * 3.5;
+      const rad = 0.34;
+      const pts = [];
+      const upRef = new THREE.Vector3(1, 0, 0);
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const c = spine.getPoint(t);
+        const tan = spine.getTangent(t).normalize();
+        const norm = new THREE.Vector3().crossVectors(tan, upRef).normalize();
+        const binorm = new THREE.Vector3().crossVectors(tan, norm).normalize();
+        const ang = t * turns * Math.PI * 2;
+        pts.push(
+          c.clone()
+            .addScaledVector(norm, Math.cos(ang) * rad)
+            .addScaledVector(binorm, Math.sin(ang) * rad)
+        );
+      }
+      const helixCurve = new THREE.CatmullRomCurve3(pts);
+      dynamicNeckSpring.geometry.dispose();
+      dynamicNeckSpring.geometry = new THREE.TubeGeometry(helixCurve, segs, 0.075, 10, false);
+    }
+
+    function setFinish(finish) {
+      const mOrange = glbMats['BoldD · vermilion enamel'];
+      const mGreen = glbMats['BoldD · leaf green enamel'];
+      const mGlass = glbMats['BoldD · green optical glass'];
+      const mCore = glbMats['BoldD · core light'];
+      if (finish === 'stealth') {
+        if (mOrange) mOrange.color.setHex(0x2a313c);
+        if (mGreen) mGreen.color.setHex(0x3ec8ff);
+        if (mGlass) mGlass.color.setHex(0x52d4ff);
+        if (mCore) { mCore.color.setHex(0x3ec8ff); if (mCore.emissive) mCore.emissive.setHex(0x28b8ff); }
+        plinthRing.material.color.setHex(0x3ec8ff);
+      } else {
+        if (mOrange) mOrange.color.setRGB(0.65, 0.105, 0.018);
+        if (mGreen) mGreen.color.setRGB(0.13, 0.37, 0.026);
+        if (mGlass) mGlass.color.setRGB(0.12, 0.53, 0.018);
+        if (mCore) { mCore.color.setRGB(0.08, 0.70, 0.013); if (mCore.emissive) mCore.emissive.setHex(0x2ecc20); }
+        plinthRing.material.color.setHex(0x7ee868);
+      }
+    }
+
+    const loader = new GLTFLoader();
+    loader.load('./assets/BoldD_v1.2.0.glb', (gltf) => {
+      const rootScene = gltf.scene;
+      modelWrap.add(rootScene);
+
+      rootScene.traverse((obj) => {
+        if (obj.isBone || (obj.name && (obj.name.startsWith('JNT_') || obj.name.startsWith('CTRL_') || obj.name === 'ROOT'))) {
+          bones[obj.name] = obj;
+          obj.userData.restPos = obj.position.clone();
+          obj.userData.restRot = obj.rotation.clone();
+        }
+        if (obj.isMesh) {
+          meshesByName[obj.name] = obj;
+          if (obj.material && obj.material.name) {
+            glbMats[obj.material.name] = obj.material;
+          }
+          obj.frustumCulled = false;
+        }
+      });
+
+      if (glbMats['BoldD · vermilion enamel']) {
+        neckSpringMat = glbMats['BoldD · vermilion enamel'];
+      }
+      dynamicNeckSpring = new THREE.Mesh(new THREE.BufferGeometry(), neckSpringMat);
+      dynamicNeckSpring.visible = false;
+      dynamicNeckSpring.frustumCulled = false;
+      modelWrap.add(dynamicNeckSpring);
+
+      const lensA = meshesByName['HEAD_sensor_dark_lens'];
+      const lensB = meshesByName['HEAD_sensor_dark_lens.001'];
+      if (lensA && lensA.material) {
+        detectorLensMat = lensA.material.clone();
+        detectorLensMat.emissive = new THREE.Color(0x36ff5e);
+        detectorLensMat.emissiveIntensity = 0.1;
+        lensA.material = detectorLensMat;
+        if (lensB) lensB.material = detectorLensMat;
+      }
+
+      if (bones['JNT_HEAD']) {
+        [-0.84, 0.84].forEach((sx) => {
+          const pivot = new THREE.Group();
+          pivot.position.set(sx, -0.14, 1.52);
+          const coneDir = new THREE.Vector3(sx * 0.08, -1.0, -0.58).normalize();
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.58, 4.6, 28, 1, true), scanMat);
+          cone.position.copy(coneDir).multiplyScalar(2.3);
+          cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), coneDir.clone().negate());
+          pivot.add(cone);
+          bones['JNT_HEAD'].add(pivot);
+          scanCones.push(pivot);
+        });
+      }
+
+      if (bones['CTRL_NECK_RELEASE']) {
+        const tick = new THREE.Mesh(
+          new THREE.BoxGeometry(0.20, 0.16, 0.14),
+          new THREE.MeshStandardMaterial({ color: 0xff6a22, emissive: 0xff4400, emissiveIntensity: 0.35, roughness: 0.35 })
+        );
+        tick.position.set(0.66, -0.05, 0.04);
+        bones['CTRL_NECK_RELEASE'].add(tick);
+      }
+
+      if (bones['JNT_BODY']) {
+        chestOverlayMat = new THREE.MeshStandardMaterial({
+          map: chestTex, emissiveMap: chestTex, emissive: new THREE.Color(0xffffff),
+          emissiveIntensity: 0.72, roughness: 0.08, metalness: 0.05,
+          transparent: true, opacity: 0.0, side: THREE.DoubleSide,
+        });
+        chestOverlayMesh = new THREE.Mesh(new THREE.CircleGeometry(0.56, 48), chestOverlayMat);
+        chestOverlayMesh.position.set(0, -1.465, 2.07);
+        chestOverlayMesh.rotation.x = Math.PI / 2;
+        bones['JNT_BODY'].add(chestOverlayMesh);
+      }
+
+      if (bones['JNT_ARM_R_UPPER_WRIST']) {
+        const wrist = bones['JNT_ARM_R_UPPER_WRIST'];
+        vacInletGroup = new THREE.Group();
+        vacInletGroup.visible = false;
+        vacInletGroup.position.set(0.22, -0.30, -0.24);
+        const inletHole = new THREE.Mesh(
+          new THREE.CircleGeometry(0.25, 28),
+          new THREE.MeshBasicMaterial({ color: 0x050807, side: THREE.DoubleSide })
+        );
+        inletHole.rotation.x = Math.PI / 2;
+        vacInletGroup.add(inletHole);
+
+        vacHatchPivot = new THREE.Group();
+        vacHatchPivot.position.set(0, -0.02, 0.25);
+        const hatchDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(0.28, 28),
+          new THREE.MeshStandardMaterial({ color: 0x262c34, roughness: 0.35, metalness: 0.72, side: THREE.DoubleSide })
+        );
+        hatchDisc.rotation.x = Math.PI / 2;
+        hatchDisc.position.set(0, -0.01, -0.25);
+        vacHatchPivot.add(hatchDisc);
+        const hatchRim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.27, 0.025, 10, 32),
+          neckSpringMat
+        );
+        hatchRim.rotation.x = Math.PI / 2;
+        hatchRim.position.set(0, -0.02, -0.25);
+        vacHatchPivot.add(hatchRim);
+        vacInletGroup.add(vacHatchPivot);
+
+        const paperGeo = new THREE.PlaneGeometry(0.18, 0.13);
+        const paperMat = new THREE.MeshBasicMaterial({ color: 0xfff5d6, side: THREE.DoubleSide });
+        for (let i = 0; i < 16; i++) {
+          const pm = new THREE.Mesh(paperGeo, paperMat);
+          pm.visible = false;
+          vacInletGroup.add(pm);
+          vacParticleMeshes.push(pm);
+        }
+        wrist.add(vacInletGroup);
+      }
+
+      glbLoaded = true;
+      startShot(initShot);
+      document.getElementById('loader').classList.add('hidden');
+    }, undefined, (err) => {
+      console.error('GLB load failed:', err);
+      document.getElementById('loader').innerHTML = `<div style="color:#ff7a6a;font-size:13px;">模型加载失败：${err.message || err}</div>`;
+    });
+
+    const SHOTS = [
+      {
+        dur: 4.205, fov: 38,
+        title: '险情维修机甲',
+        desc: '175 cm 维修机甲亮相，常态收颈，险境全景登场',
+        camFrom: [1.50, 0.30, 3.55], camTo: [1.00, 0.22, 3.30],
+        targetFrom: [0, -0.05, 0], targetTo: [0, -0.07, 0],
+        rotYFrom: -0.26, rotYTo: -0.05, rotX: 0.02, coreOn: false,
+      },
+      {
+        dur: 4.205, fov: 34,
+        title: '双探测头 · 转动扫描',
+        desc: '头顶双探测头同步转动，扫描光束扫过并锁定险情位置',
+        camFrom: [0.76, 0.90, 1.88], camTo: [0.90, 0.86, 1.76],
+        targetFrom: [0, 0.60, 0.02], targetTo: [0.02, 0.62, 0.05],
+        rotYFrom: 0.10, rotYTo: 0.18, rotX: 0.02, coreOn: false,
+      },
+      {
+        dur: 5.57, fov: 35,
+        title: '薄片释放 · 弹簧颈探看',
+        desc: '常态收颈，薄片旋转释放弹簧脖子顺视线伸出弯曲',
+        camFrom: [1.24, 0.90, 2.02], camTo: [1.32, 0.86, 1.92],
+        targetFrom: [0.06, 0.68, 0.12], targetTo: [0.08, 0.70, 0.16],
+        rotYFrom: 0.08, rotYTo: 0.02, rotX: 0.03, coreOn: false,
+      },
+      {
+        dur: 5.229, fov: 36,
+        title: '圆手吸尘 · 透明胸窗',
+        desc: '圆形手像门一样打开吸尘，胸灯变透明视窗看清纸屑入仓',
+        camFrom: [-0.12, 0.08, 2.86], camTo: [-0.18, 0.05, 2.60],
+        targetFrom: [-0.14, -0.06, 0.08], targetTo: [-0.16, -0.08, 0.10],
+        rotYFrom: 0.06, rotYTo: -0.02, rotX: 0.02, coreOn: true,
+      },
+      {
+        dur: 5.997, fov: 40,
+        title: '轮滑转向 · 穿行窄道',
+        desc: '脚底三轮滑脚旋转调整方向，轻松滑进狭窄通道',
+        camFrom: [1.28, 0.30, 4.00], camTo: [0.98, 0.22, 3.50],
+        targetFrom: [0, -0.22, 0.12], targetTo: [0, -0.24, -0.12],
+        rotYFrom: 0.0, rotYTo: 0.0, rotX: 0.0, coreOn: false,
+      },
+      {
+        dur: 5.741, fov: 42,
+        title: '弹簧蓄力 · 跃上高台',
+        desc: '双腿连续弹簧压缩蓄力，一蹬直接跃上高处故障平台',
+        camFrom: [0.10, 0.56, 5.05], camTo: [0.22, 0.64, 4.85],
+        targetFrom: [0.08, 0.30, 0], targetTo: [0.14, 0.34, -0.04],
+        rotYFrom: 0.25, rotYTo: 0.12, rotX: 0.0, coreOn: false,
+      },
+      {
+        dur: 3.84, fov: 38,
+        title: 'BoldD · 险境开路',
+        desc: '危险境地维修，稳立高台四臂就位',
+        camFrom: [1.65, 0.86, 3.45], camTo: [1.28, 0.78, 3.10],
+        targetFrom: [0.68, 0.36, -0.08], targetTo: [0.68, 0.36, -0.08],
+        rotYFrom: -0.22, rotYTo: -0.06, rotX: 0.02, coreOn: false,
+      },
+    ];
+    window.SHOTS = SHOTS;
+
+    let shotIndex = 0;
+    let shotTime = 0;
+    let shotStartPerf = performance.now();
+    let autoPlay = true;
+    let manualCoreOverride = null;
+    let coreActive = 0.0;
+    let neckDiscCur = 0.0;
+    let neckExtCur = 0.0;
+    let vacOpenCur = 0.0;
+    let wheelSpinAngle = 0.0;
+    let userDragging = false;
+
+    const subTitle = document.getElementById('sub-title');
+    const subDesc = document.getElementById('sub-desc');
+    const shotBtns = document.querySelectorAll('[data-shot]');
+    const btnAuto = document.getElementById('btn-auto');
+    const btnCore = document.getElementById('btn-core');
+
+    Object.defineProperty(window, '__showcaseState', { get: () => ({ shotIndex, shotTime }) });
+
+    function startShot(idx) {
+      shotIndex = idx;
+      shotTime = 0;
+      shotStartPerf = performance.now();
+      const s = SHOTS[idx];
+      subTitle.textContent = s.title;
+      subDesc.textContent = s.desc;
+      shotBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.shot) === idx));
+    }
+
+    function smoothstep(t) {
+      t = Math.max(0, Math.min(1, t));
+      return t * t * (3 - 2 * t);
+    }
+
+    controls.addEventListener('start', () => { userDragging = true; });
+
+    btnAuto.addEventListener('click', () => {
+      autoPlay = !autoPlay;
+      if (autoPlay) userDragging = false;
+      btnAuto.classList.toggle('active', autoPlay);
+      btnAuto.textContent = autoPlay ? '▶ 自动连播' : '⏸ 自由品鉴';
+    });
+
+    shotBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        userDragging = false;
+        startShot(Number(btn.dataset.shot));
+      });
+    });
+
+    document.querySelectorAll('[data-finish]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setFinish(btn.dataset.finish);
+        document.querySelectorAll('[data-finish]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    btnCore.addEventListener('click', () => {
+      manualCoreOverride = manualCoreOverride === null ? (coreActive < 0.5) : !manualCoreOverride;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initShot = params.has('shot') ? Math.max(0, Math.min(SHOTS.length - 1, Number(params.get('shot')))) : 0;
+    if (params.get('auto') === '0') {
+      autoPlay = false;
+      btnAuto.classList.remove('active');
+      btnAuto.textContent = '⏸ 自由品鉴';
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.25);
+      const elapsed = clock.elapsedTime;
+
+      if (!glbLoaded) {
+        renderer.render(scene, camera);
+        return;
+      }
+
+      shotTime = (performance.now() - shotStartPerf) / 1000;
+      const s = SHOTS[shotIndex];
+      if (autoPlay && shotTime >= s.dur) {
+        startShot((shotIndex + 1) % SHOTS.length);
+      }
+      const uRaw = Math.max(0, Math.min(1, shotTime / s.dur));
+      const u = smoothstep(uRaw);
+
+      hazardGroup.visible = (shotIndex <= 2);
+      narrowPassageGroup.visible = (shotIndex === 4);
+      highPlatformGroup.visible = (shotIndex === 5 || shotIndex === 6);
+
+      sweepLight.position.set(Math.sin(elapsed * 0.9) * 1.9, Math.cos(elapsed * 0.7) * 1.1 + 0.2, 1.85);
+
+      const hazardLocked = shotIndex === 1 && uRaw > 0.60;
+      hazardMat.emissive.setHex(hazardLocked ? 0x36ff5e : 0xff3b1f);
+      hazardMat.emissiveIntensity = hazardLocked ? 1.25 : 0.55 + 0.35 * Math.sin(elapsed * 3.2);
+      scanMat.opacity = THREE.MathUtils.damp(scanMat.opacity, shotIndex === 1 ? 0.14 + 0.04 * Math.sin(elapsed * 3.0) : 0, 6, dt);
+
+      if (shotIndex === 5) {
+        faultBeaconMat.color.setHex(0xff3322);
+        faultBeaconMat.emissive.setHex(0xff2211);
+        faultBeaconMat.emissiveIntensity = 0.9 + 0.8 * Math.sin(elapsed * 6.0);
+      } else {
+        faultBeaconMat.color.setHex(0x66ee55);
+        faultBeaconMat.emissive.setHex(0x44dd33);
+        faultBeaconMat.emissiveIntensity = 0.9;
+      }
+
+      let posX = 0, posY = Math.sin(elapsed * 1.8) * 0.008, posZ = 0;
+      let springScale = 1.0;
+      let crouchGLB = 0.0;
+      let footYaw = 0.0;
+      let spread = 0.0;
+      let customRotY = null;
+
+      if (shotIndex === 4) {
+        const footTurnT = smoothstep((uRaw - 0.04) / 0.22);
+        const bodyTurnT = smoothstep((uRaw - 0.22) / 0.24);
+        const glideT = smoothstep((uRaw - 0.32) / 0.62);
+        customRotY = bodyTurnT * (Math.PI / 2);
+        footYaw = (footTurnT - bodyTurnT) * (Math.PI / 2);
+        posZ = THREE.MathUtils.lerp(0.84, -0.45, glideT);
+        posY = 0.0;
+        if (uRaw > 0.30 && uRaw < 0.96) {
+          wheelSpinAngle += dt * 11.5;
+        }
+      } else if (shotIndex === 5) {
+        if (uRaw < 0.28) {
+          const q = smoothstep(uRaw / 0.28);
+          posX = -0.58;
+          posZ = 0.08;
+          springScale = 1.0 - 0.42 * q;
+          crouchGLB = 0.65 * q;
+          posY = 0.0;
+          spread = 0.22 * q;
+        } else if (uRaw < 0.74) {
+          const p = (uRaw - 0.28) / 0.46;
+          const arc = Math.sin(p * Math.PI);
+          posX = THREE.MathUtils.lerp(-0.58, platCenter.x, p);
+          posZ = THREE.MathUtils.lerp(0.08, platCenter.z, p);
+          posY = THREE.MathUtils.lerp(0.0, platHeight, p) + 0.72 * arc;
+          springScale = 1.0 + 0.28 * arc;
+          spread = 0.32 + 0.45 * arc;
+        } else {
+          const q = (uRaw - 0.74) / 0.26;
+          const bounce = Math.sin(q * Math.PI);
+          posX = platCenter.x;
+          posZ = platCenter.z;
+          springScale = 1.0 - 0.20 * bounce;
+          crouchGLB = 0.30 * bounce;
+          posY = platHeight;
+          spread = 0.32 * (1 - smoothstep(q));
+        }
+      } else if (shotIndex === 6) {
+        posX = platCenter.x;
+        posY = platHeight + Math.sin(elapsed * 1.8) * 0.006;
+        posZ = platCenter.z;
+        spread = 0.42;
+      }
+
+      robotGroup.position.set(posX, posY, posZ);
+
+      if (bones['JNT_BODY']) {
+        bones['JNT_BODY'].position.z = bones['JNT_BODY'].userData.restPos.z - crouchGLB;
+      }
+      ['JNT_FOOT_L_YAW', 'JNT_FOOT_R_YAW'].forEach((bn) => {
+        const b = bones[bn];
+        if (!b) return;
+        b.position.z = b.userData.restPos.z + crouchGLB;
+        b.rotation.z = footYaw;
+      });
+      ['LEG_L_spring', 'LEG_R_spring'].forEach((mn) => {
+        const m = meshesByName[mn];
+        if (!m) return;
+        m.scale.y = springScale;
+        m.position.y = (1 - springScale) * 0.92;
+      });
+      [
+        'JNT_WHEEL_L_1_SPIN', 'JNT_WHEEL_L_2_SPIN', 'JNT_WHEEL_L_3_SPIN',
+        'JNT_WHEEL_R_1_SPIN', 'JNT_WHEEL_R_2_SPIN', 'JNT_WHEEL_R_3_SPIN',
+      ].forEach((bn) => {
+        if (bones[bn]) bones[bn].rotation.y = wheelSpinAngle;
+      });
+
+      let detYaw = 0;
+      let detEnv = 0;
+      if (shotIndex === 1) {
+        detEnv = smoothstep(uRaw / 0.12) * (1 - smoothstep((uRaw - 0.84) / 0.14));
+        const freeze = 1 - smoothstep((uRaw - 0.60) / 0.08);
+        detYaw = Math.sin(uRaw * Math.PI * 4 - Math.PI / 2) * 0.48 * detEnv * freeze;
+      }
+      scanCones.forEach((sc) => { sc.rotation.z = detYaw; });
+      if (detectorLensMat) {
+        detectorLensMat.emissiveIntensity = 0.12 + detEnv * (1.8 + 0.4 * Math.sin(elapsed * 5));
+      }
+
+      let neckDiscTarget = 0.0;
+      let neckExtTarget = 0.0;
+      let gazeSweep = 0.0;
+      if (shotIndex === 2) {
+        if (uRaw < 0.78) {
+          neckDiscTarget = -smoothstep((uRaw - 0.08) / 0.18) * (Math.PI / 4);
+          neckExtTarget = smoothstep((uRaw - 0.22) / 0.24);
+          gazeSweep = Math.sin(Math.max(0, uRaw - 0.46) * Math.PI * 3.0) * 0.14 * neckExtTarget;
+        } else {
+          const backT = smoothstep((uRaw - 0.78) / 0.18);
+          neckDiscTarget = -(1 - backT) * (Math.PI / 4);
+          neckExtTarget = 1 - backT;
+        }
+      }
+      neckDiscCur = THREE.MathUtils.damp(neckDiscCur, neckDiscTarget, 9, dt);
+      neckExtCur = THREE.MathUtils.damp(neckExtCur, neckExtTarget, 9, dt);
+      if (bones['CTRL_NECK_RELEASE']) {
+        bones['CTRL_NECK_RELEASE'].rotation.z = neckDiscCur;
+      }
+      updateCurvedNeckSpring(neckExtCur);
+      if (bones['JNT_HEAD']) {
+        const rp = bones['JNT_HEAD'].userData.restPos;
+        bones['JNT_HEAD'].position.set(
+          rp.x + 0.32 * neckExtCur,
+          rp.y - 1.08 * neckExtCur,
+          rp.z + 1.48 * neckExtCur
+        );
+        bones['JNT_HEAD'].rotation.x = neckExtCur * 0.48;
+        bones['JNT_HEAD'].rotation.z = neckExtCur * 0.24 + gazeSweep + detYaw * 0.45;
+      }
+
+      const wantCore = manualCoreOverride !== null ? manualCoreOverride : s.coreOn;
+      coreActive = THREE.MathUtils.damp(coreActive, wantCore ? 1.0 : 0.0, 6.0, dt);
+      btnCore.classList.toggle('active', coreActive > 0.5);
+      drawChestWindow(elapsed, coreActive);
+      if (chestOverlayMat) {
+        chestOverlayMat.opacity = coreActive;
+      }
+      if (chestOverlayMesh) {
+        chestOverlayMesh.visible = coreActive > 0.02;
+      }
+
+      const vacTarget = shotIndex === 3 ? smoothstep((uRaw - 0.06) / 0.22) : 0;
+      vacOpenCur = THREE.MathUtils.damp(vacOpenCur, vacTarget, 7, dt);
+      if (vacInletGroup) vacInletGroup.visible = vacOpenCur > 0.03;
+      if (vacHatchPivot) vacHatchPivot.rotation.x = 2.05 * vacOpenCur;
+      vacParticleMeshes.forEach((pm, i) => {
+        pm.visible = vacOpenCur > 0.05;
+        if (!pm.visible) return;
+        const p = (elapsed * 0.52 + i / vacParticleMeshes.length) % 1;
+        const spreadR = 0.45 * (1 - p) + 0.06;
+        const ang = i * 2.399 + elapsed * 3.2;
+        pm.position.set(
+          -0.45 * (1 - p) + Math.cos(ang) * spreadR,
+          -2.40 * (1 - p) - 0.12,
+          -1.45 * (1 - p) + Math.sin(ang * 1.3) * spreadR * 0.7
+        );
+        pm.rotation.set(elapsed * 2 + i, elapsed * 3.1 + i * 1.7, i);
+      });
+
+      if (bones['JNT_ARM_R_UPPER_SHOULDER']) {
+        bones['JNT_ARM_R_UPPER_SHOULDER'].rotation.z = -0.45 * vacOpenCur;
+        bones['JNT_ARM_R_UPPER_SHOULDER'].rotation.y = -0.28 * vacOpenCur - spread * 0.55;
+      }
+      if (bones['JNT_ARM_R_LOWER_SHOULDER']) {
+        bones['JNT_ARM_R_LOWER_SHOULDER'].rotation.y = -spread * 0.55;
+      }
+      if (bones['JNT_ARM_L_UPPER_SHOULDER']) {
+        bones['JNT_ARM_L_UPPER_SHOULDER'].rotation.y = spread * 0.55;
+      }
+      if (bones['JNT_ARM_L_LOWER_SHOULDER']) {
+        bones['JNT_ARM_L_LOWER_SHOULDER'].rotation.y = spread * 0.55;
+      }
+
+      if (!userDragging) {
+        camera.fov = THREE.MathUtils.damp(camera.fov, s.fov || 38, 6.0, dt);
+        camera.updateProjectionMatrix();
+        camera.position.set(
+          THREE.MathUtils.lerp(s.camFrom[0], s.camTo[0], u),
+          THREE.MathUtils.lerp(s.camFrom[1], s.camTo[1], u),
+          THREE.MathUtils.lerp(s.camFrom[2], s.camTo[2], u)
+        );
+        controls.target.set(
+          THREE.MathUtils.lerp(s.targetFrom[0], s.targetTo[0], u),
+          THREE.MathUtils.lerp(s.targetFrom[1], s.targetTo[1], u),
+          THREE.MathUtils.lerp(s.targetFrom[2], s.targetTo[2], u)
+        );
+        robotGroup.rotation.y = customRotY !== null ? customRotY : THREE.MathUtils.lerp(s.rotYFrom, s.rotYTo, u);
+        robotGroup.rotation.x = THREE.MathUtils.damp(robotGroup.rotation.x, s.rotX, 5.0, dt);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
