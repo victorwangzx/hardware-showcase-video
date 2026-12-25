@@ -3,7 +3,7 @@ name: hardware-showcase-video
 description: Create 3D hardware product launch showcase videos with a modular workflow — pure Three.js procedural modeling (exterior + exploded internal teardown), a 6-shot cinematic camera/LookDev grammar, copywriting with per-shot Voice-Over in Victor's local Kokoro voice (audio-driven timing), interactive 360° web preview, and clean multi-aspect MP4 delivery with frame-level QA. Use when the user asks to showcase, model, or make a launch ad/video for hardware (phones, earbuds, watches, cameras, robots, gadgets).
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   author: "Victor"
 ---
 
@@ -29,7 +29,8 @@ metadata:
 | 1. 配音录制（Victor 声线） | [配音总纲](rules/voiceover.md) + [气口设计](rules/speech-breath-design.md) | 本地 Kokoro 一次连续录制 → restore-order → 逐镜拆分；以声定画 | 母带 WAV + `audio/vo_manifest.json` | 母带 WAV 本人试听（不代签、不自动 QA） |
 | 2. 模型加载或建模 | [建模板块](rules/modeling.md)（仅无现成模型时程序化建模；有 `.blend` 则走 `blender-*` 管线） | 复用现成 `.blend`/`.glb`，或无模型时纯 Three.js 按真实比例建模 | 原资产驱动脚本 / `<project>/index.html` 模型区 | 造型与设定一致、无穿模 |
 | 3. 镜头与 Look Dev | [镜头设计板块](rules/shot-design.md) | 按文案反推每镜动作与道具、相机预设校准、光影基线 | 分镜动画 + 首帧画面 | 各镜首帧目检通过（证明点明确、不遮挡） |
-| 4. 交付与质检 | [交付质检板块](rules/delivery-qa.md) | 多画幅干净渲染/录制、旁白混音、抽帧与边界同步验收、分目录归档 | `final/` 交付物 + `QA/` 抽帧证据 | 全镜抽帧 + 边界同步 + ffprobe 双流核对 |
+| 4. 封面海报设计 | [封面海报板块](rules/cover-design.md) | 准备完整生图 Prompt → ImageGen 整张生成无字海报 → 无底板阿里字体本地排字 → 替换视频第 0 帧 | `final/<产品名>_封面海报_3x4.png` + 同图首帧 | 原尺寸与缩略图目检（身份/悬念/无底板排字）通过 |
+| 5. 交付与质检 | [交付质检板块](rules/delivery-qa.md) | 多画幅干净渲染/录制、旁白混音、抽帧与边界同步验收、分目录归档 | `final/` 交付物 + `QA/` 抽帧证据 | 全镜抽帧 + 边界同步 + ffprobe 双流核对 |
 
 ## 全局硬纪律（跨板块，任一板块未放行不得跳过）
 
